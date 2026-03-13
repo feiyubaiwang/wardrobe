@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电影穿搭助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        theme: '#038C65',
+                        themeLight: '#E6F3EF',
+                        bgPaper: '#FDFBF7',
+                        textDark: '#1A1A1A',
+                        textMuted: '#666666'
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif SC"', '"Playfair Display"', 'serif'],
+                        sans: ['system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #1A1A1A;
+            font-family: 'Noto Serif SC', serif;
+            overflow-x: hidden;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .image-placeholder {
+            background-color: #E6F3EF;
+            color: #038C65;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            letter-spacing: 0.05em;
+            text-align: center;
+            padding: 1rem;
+            border: 1px solid rgba(3, 140, 101, 0.1);
+            transition: all 0.5s ease;
+        }
+
+        .hover-scale:hover .image-placeholder {
+            transform: scale(1.03);
+            background-color: #038C65;
+            color: #FDFBF7;
+        }
+
+        .season-card {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.5s ease;
+        }
+        
+        .season-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(3, 140, 101, 0.0);
+            transition: background 0.5s ease;
+        }
+
+        .season-card:hover::after {
+            background: rgba(3, 140, 101, 0.15);
+        }
+
+        .nav-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 50;
+            background: rgba(253, 251, 247, 0.9);
+            border: 1px solid #038C65;
+            color: #038C65;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn:hover {
+            background: #038C65;
+            color: #FDFBF7;
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF7; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #038C65; 
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-theme selection:text-white">
+
+    <!-- Navigation Back Button -->
+    <button id="backBtn" class="nav-btn shadow-sm" onclick="app.goBack()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span>返回</span>
+    </button>
+
+    <div id="app-container" class="min-h-screen">
+        
+        <!-- ================= HOME VIEW ================= -->
+        <div id="view-home" class="fade-in min-h-screen flex flex-col">
+            <header class="py-12 text-center relative z-10">
+                <h1 class="text-4xl md:text-5xl font-bold tracking-widest text-theme mb-3" style="font-family: 'Playfair Display', serif;">你的电影衣橱</h1>
+                <p class="text-sm md:text-base tracking-[0.2em] text-textMuted uppercase">穿搭小助手</p>
+                <div class="w-12 h-px bg-theme mx-auto mt-6"></div>
+            </header>
+
+            <main class="flex-1 flex flex-col md:flex-row w-full max-w-7xl mx-auto px-4 pb-12 gap-4 md:gap-8">
+                <!-- Spring/Summer -->
+                <div class="season-card flex-1 h-[40vh] md:h-[70vh] rounded-2xl flex flex-col items-center justify-center border border-theme/20 shadow-sm" 
+                     onclick="app.goToCategory('ss')"
+                     style="background: linear-gradient(to bottom, #FDFBF7, #E6F3EF);">
+                    <div class="text-center z-10 p-8 bg-white/40 backdrop-blur-sm rounded-full w-48 h-48 flex flex-col items-center justify-center border border-theme/30 hover:scale-105 transition-transform duration-500">
+                        <span class="text-3xl mb-2 block font-serif text-theme" style="font-family: 'Playfair Display', serif;">S/S</span>
+                        <h2 class="text-xl tracking-[0.3em] font-semibold text-textDark">春夏</h2>
+                        <p class="text-xs tracking-widest text-textMuted mt-2">轻盈 / 浪漫 / 假日</p>
+                    </div>
+                </div>
+
+                <!-- Autumn/Winter -->
+                <div class="season-card flex-1 h-[40vh] md:h-[70vh] rounded-2xl flex flex-col items-center justify-center border border-theme/20 shadow-sm"
+                     onclick="app.goToCategory('aw')"
+                     style="background: linear-gradient(to bottom, #FDFBF7, #e0dfd5);">
+                    <div class="text-center z-10 p-8 bg-white/40 backdrop-blur-sm rounded-full w-48 h-48 flex flex-col items-center justify-center border border-theme/30 hover:scale-105 transition-transform duration-500">
+                        <span class="text-3xl mb-2 block font-serif text-theme" style="font-family: 'Playfair Display', serif;">A/W</span>
+                        <h2 class="text-xl tracking-[0.3em] font-semibold text-textDark">秋冬</h2>
+                        <p class="text-xs tracking-widest text-textMuted mt-2">层次 / 质感 / 醇厚</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ================= CATEGORY VIEW ================= -->
+        <div id="view-category" class="hide fade-in min-h-screen py-20 px-4 md:px-12 max-w-7xl mx-auto">
+            <header class="mb-16 text-center">
+                <h2 id="cat-title" class="text-3xl md:text-4xl font-bold tracking-[0.2em] text-theme mb-4">春夏系列</h2>
+                <p id="cat-desc" class="text-textMuted tracking-widest text-sm">灵感来源于暖阳、微风与轻盈的裙摆</p>
+                <div class="w-8 h-px bg-theme mx-auto mt-6"></div>
+            </header>
+
+            <div id="movie-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Movie cards injected here via JS -->
+            </div>
+        </div>
+
+        <!-- ================= MOVIE DETAIL VIEW ================= -->
+        <div id="view-detail" class="hide fade-in min-h-screen bg-bgPaper pb-24">
+            <div class="max-w-4xl mx-auto pt-24 px-6">
+                <!-- Header -->
+                <div class="text-center mb-16">
+                    <p id="detail-season" class="text-theme tracking-[0.3em] text-xs font-bold uppercase mb-4" style="font-family: 'Playfair Display', serif;">SPRING / SUMMER</p>
+                    <h1 id="detail-title" class="text-4xl md:text-5xl font-bold mb-4 tracking-wider text-textDark">电影名称</h1>
+                    <p id="detail-entitle" class="text-textMuted font-serif italic text-lg mb-8" style="font-family: 'Playfair Display', serif;">Movie English Title</p>
+                    
+                    <div class="w-full h-64 md:h-96 image-placeholder rounded-lg shadow-sm text-lg" id="detail-hero-img">
+                        
+                    </div>
+                </div>
+
+                <!-- Content Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+                    
+                    <!-- Analysis Section -->
+                    <div class="md:col-span-7 space-y-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-theme flex items-center gap-3 mb-6">
+                                <span class="w-6 h-px bg-theme block"></span>
+                                穿搭美学分析
+                            </h3>
+                            <p id="detail-analysis" class="text-textDark leading-loose text-justify font-sans font-light text-base tracking-wide">
+                                详细分析内容...
+                            </p>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="h-40 md:h-52 image-placeholder rounded shadow-sm text-sm" id="detail-img-1"></div>
+                            <div class="h-40 md:h-52 image-placeholder rounded shadow-sm text-sm" id="detail-img-2"></div>
+                            <div class="h-40 md:h-52 image-placeholder rounded shadow-sm text-sm" id="detail-img-3"></div>
+                            <div class="h-40 md:h-52 image-placeholder rounded shadow-sm text-sm" id="detail-img-4"></div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar: 4 Looks -->
+                    <div class="md:col-span-5 relative">
+                        <div class="sticky top-24 bg-white p-8 border border-theme/20 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+                            <h3 class="text-lg font-bold text-theme mb-6 tracking-widest text-center border-b border-theme/10 pb-4">四套经典造型解析</h3>
+                            
+                            <ul id="detail-items" class="space-y-6 font-sans">
+                                <!-- Looks injected here -->
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Data & Logic -->
+    <script>
+        const moviesData = {
+            'ss': [
+                {
+                    id: 'tiffany',
+                    title: '蒂凡尼的早餐',
+                    enTitle: 'Breakfast at Tiffany\'s',
+                    poster: '蒂凡尼的早餐.jpg',
+                    img1: '蒂凡尼的早餐1.png',
+                    img2: '蒂凡尼的早餐2.png',
+                    img3: '蒂凡尼的早餐3.png',
+                    img4: '蒂凡尼的早餐4.png',
+                    desc: '优雅赫本风 / 极简法式',
+                    analysis: '《蒂凡尼的早餐》确立了“小黑裙”在时尚界不可撼动的地位。奥黛丽·赫本在片中的造型由纪梵希一手打造，完美诠释了什么是“毫不费力的优雅”。春夏时节，这种风格强调剪裁的利落、大面积纯色与精致配饰的碰撞。没有繁复的堆砌，仅仅通过基础款连衣裙，搭配引人注目的珠宝，就能在夏日街头或晚宴中脱颖而出。它教会我们：基础款+吸睛配饰，是永不过时的春夏法则。',
+                    looks: [
+                        { name: 'Look 1: 经典橱窗小黑裙', detail: '纪梵希无袖修身黑裙，搭配三层夸张珍珠项链、黑色长手套与猫眼墨镜，呈现极致的法式优雅。' },
+                        { name: 'Look 2: 慵懒居家白衬衫', detail: '直接套上男款Oversize白衬衫作为裙装，搭配标志性的蒂凡尼蓝流苏眼罩和耳塞，随性中带着娇俏。' },
+                        { name: 'Look 3: 派对粉色亮片裙', detail: '粉色无袖连衣短裙，外搭同色系亮片点缀的外套，配以小巧的手拿包，适合春夏晚宴与派对。' },
+                        { name: 'Look 4: 纽约街头卡其风衣', detail: '应对春夏雨天，选择经典双排扣卡其色短风衣，用丝巾包头并佩戴大号墨镜，营造巨星出街感。' }
+                    ]
+                },
+                {
+                    id: 'rainyday',
+                    title: '纽约的一个雨天',
+                    enTitle: 'A Rainy Day in New York',
+                    poster: '纽约的一个雨天.webp',
+                    img1: '纽约的一个雨天1.png',
+                    img2: '纽约的一个雨天2.png',
+                    img3: '纽约的一个雨天3.png',
+                    img4: '纽约的一个雨天4.png',
+                    desc: '甜美复古 / 学院风',
+                    analysis: '伍迪·艾伦镜头下的纽约总带着一层复古的滤镜。片中女主角的穿搭完美示范了春夏交替、或是初夏阴雨天气的文艺学院风（Preppy Style）。整体色调偏向暖色系的马卡龙色和大地色。柔软的针织衫、经典的格纹元素，以及不经意间散发的少女感，让这种穿搭既有知识分子的书卷气，又不失春夏的明媚与轻盈。',
+                    looks: [
+                        { name: 'Look 1: 校园风毛衣百褶裙', detail: '暖黄/燕麦色圆领薄毛衣，搭配格纹及膝百褶裙与复古玛丽珍鞋+白色堆堆袜，充满青春书卷气。' },
+                        { name: 'Look 2: 雨天卡其色短风衣', detail: '浅卡其色单排扣短款风衣，内搭简单的纯色衬衫，跨上复古邮差包，是春季雨天的绝佳防风组合。' },
+                        { name: 'Look 3: 暖调复古针织开衫', detail: '茱萸粉或浅橘色短款针织开衫，解开最下方两粒扣子，搭配高腰直筒微喇牛仔裤，拉长腿部比例。' },
+                        { name: 'Look 4: 文艺酒红丝绒外套', detail: '略带正式感的酒红色丝绒质感薄外套，内搭黑色打底衫，点缀小巧的珍珠耳钉，提升文艺熟女气质。' }
+                    ]
+                },
+                {
+                    id: 'nottinghill',
+                    title: '诺丁山',
+                    enTitle: 'Notting Hill',
+                    poster: '诺丁山.jpg',
+                    img1: '诺丁山1.png',
+                    img2: '诺丁山2.png',
+                    img3: '诺丁山3.png',
+                    img4: '诺丁山4.png',
+                    desc: '90s极简休闲 / 随性街头',
+                    analysis: '茱莉亚·罗伯茨在《诺丁山》中展现了90年代最极致的极简主义（90s Minimalism）。作为大明星，她在私下却偏爱极其基础的单品，这种反差反而造就了经典的City Walk穿搭。白T恤、直筒牛仔裤、皮衣，这些衣橱里最常见的单品，通过慵懒的穿着方式和自信的体态，展现出一种“I woke up like this”的时髦感。',
+                    looks: [
+                        { name: 'Look 1: 街头机车皮衣装', detail: '黑色经典机车皮衣敞开穿，内搭高品质微透白T恤（下摆随意塞入），配直筒水洗牛仔裤和墨镜。' },
+                        { name: 'Look 2: 书店初遇贝雷帽装', detail: '黑色高领修身打底衫，搭配黑色皮质贝雷帽与窄框复古墨镜，用帽子作为隐藏身份与提升时髦的利器。' },
+                        { name: 'Look 3: 极简灰色西装外套', detail: 'Oversize版型的纯灰色西装外套，内搭纯黑色圆领衫，随性散落的中长发，演绎90年代中性极简。' },
+                        { name: 'Look 4: 休闲法式短袖衬衫', detail: '浅色系（如浅蓝或白色）微宽松短袖衬衫，解开领口，搭配高腰休闲棉质长裤与极简金属耳环。' }
+                    ]
+                },
+                {
+                    id: 'gatsby',
+                    title: '了不起的盖茨比',
+                    enTitle: 'The Great Gatsby',
+                    poster: '了不起的盖茨比.jpeg',
+                    img1: '了不起的盖茨比1.png',
+                    img2: '了不起的盖茨比2.png',
+                    img3: '了不起的盖茨比3.png',
+                    img4: '了不起的盖茨比4.png',
+                    desc: '20年代华丽 / Flapper风',
+                    analysis: '春夏是属于派对的季节，而《了不起的盖茨比》则是派对穿搭的终极灵感库。20年代的Flapper风格彻底解放了女性的腰线，低腰、直筒的剪裁配合大量闪耀的流苏、亮片和珠串，在走动和跳舞时波光粼粼。虽然日常照搬略显夸张，但在夏日晚宴或度假时，融入真丝、羽毛或闪片元素，能瞬间让你拥有纸醉金迷的迷人气质。',
+                    looks: [
+                        { name: 'Look 1: 奢华流苏亮片派对裙', detail: '直筒低腰剪裁的满工亮片裙，搭配奢华的水钻/羽毛发带与垂坠到腰间的长款珍珠项链。' },
+                        { name: 'Look 2: 慵懒真丝晨袍装', detail: '香槟色或浅粉色真丝长款薄外套（晨袍感），内搭精致蕾丝吊带，配以华丽的金属手镯叠戴。' },
+                        { name: 'Look 3: 下午茶蕾丝白裙', detail: '轻盈透气的繁复蕾丝材质连衣长裙，搭配宽檐遮阳帽与精致的半截式蕾丝短手套，名媛感十足。' },
+                        { name: 'Look 4: 华丽皮草披肩晚装', detail: '水钻细带丝缎晚礼服，肩部披挂夸张的奢华皮草披肩（可用环保皮草替代），配几何装饰艺术风珠宝。' }
+                    ]
+                }
+            ],
+            'aw': [
+                {
+                    id: 'anniehall',
+                    title: '安妮霍尔',
+                    enTitle: 'Annie Hall',
+                    poster: '安妮霍尔.avif',
+                    img1: '安妮霍尔1.png',
+                    img2: '安妮霍尔2.png',
+                    img3: '安妮霍尔3.png',
+                    img4: '安妮霍尔4.png',
+                    desc: '知识分子风 / 中性Boyish',
+                    analysis: '黛安·基顿在《安妮霍尔》中的造型是时尚史上的一个分水岭。她将男装元素完美融入女性秋季穿搭中，创造了慵懒、随性又充满智慧的“安妮·霍尔风”。宽松的卡其裤、男士马甲、宽大的领带以及圆框眼镜，这种叠穿（Layering）技巧在秋冬季节尤为实用。它不仅保暖，更传递出不讨好传统审美的独立女性精神。',
+                    looks: [
+                        { name: 'Look 1: 经典马甲领带中性装', detail: '男款白衬衫外搭黑色西装小马甲，系上波点领带（随意松开），下半身搭配宽松卡其裤。' },
+                        { name: 'Look 2: 黑色西装配圆顶帽', detail: '略显宽大的黑色男款西装外套，内穿白色立领衬衫，头戴黑色圆顶小礼帽，散发文艺古灵精怪感。' },
+                        { name: 'Look 3: 休闲卡其阔腿套装', detail: '同色系穿搭：卡其色系短夹克搭配高腰拖地卡其阔腿长裤，用一条醒目的棕色复古皮带强调腰线。' },
+                        { name: 'Look 4: 慵懒粗棒针织开衫', detail: '长度过臀的厚实麻花针织开衫，内搭深色高领毛衣，佩戴标志性的细边框圆眼镜，展现知识分子气息。' }
+                    ]
+                },
+                {
+                    id: 'harrymet',
+                    title: '当哈利遇到莎莉',
+                    enTitle: 'When Harry Met Sally',
+                    poster: '当哈利遇到莎莉.avif',
+                    img1: '当哈利遇到莎莉1.png',
+                    img2: '当哈利遇到莎莉2.png',
+                    img3: '当哈利遇到莎莉3.png',
+                    img4: '当哈利遇到莎莉4.png',
+                    desc: '80年代复古秋日 / 慵懒保暖',
+                    analysis: '提到纽约的秋天，没有哪部电影比《当哈利遇到莎莉》更有代表性。莎莉在漫步中央公园红叶时的那一套套穿搭，简直是秋季保暖与时尚平衡的教科书。粗棒针织高领毛衣、落肩款式的呢子西装外套、卷边牛仔裤，这些单品散发着浓郁的80年代温暖气息。强调材质的厚重感与枫叶色系，让人感觉被包裹得极其舒适。',
+                    looks: [
+                        { name: 'Look 1: 秋日公园粗线毛衣', detail: '燕麦色或焦糖色的麻花粗线高领大毛衣，下半身配以黑色复古羊毛呢短裤与厚打底裤。' },
+                        { name: 'Look 2: 红色落肩西装外套', detail: '带有80年代垫肩特征的宽大酒红色西装外套，内搭纯黑高领打底，下穿黑色长裙与平底长靴。' },
+                        { name: 'Look 3: 灰色花呢西装配高领', detail: '人字纹灰色粗花呢外套，内搭质感厚实的白色高领毛衣，一头随性的羊毛卷发是最好的“配饰”。' },
+                        { name: 'Look 4: 休闲格纹外套配牛仔', detail: '红黑经典伐木工格纹衬衫作为薄外套敞开，内搭纯色T恤，配以经典直筒水洗蓝牛仔裤。' }
+                    ]
+                },
+                {
+                    id: 'prada',
+                    title: '穿普拉达的女王',
+                    enTitle: 'The Devil Wears Prada',
+                    poster: '穿普拉达的女王.jpg',
+                    img1: '穿普拉达的女王1.png',
+                    img2: '穿普拉达的女王2.png',
+                    img3: '穿普拉达的女王3.png',
+                    img4: '穿普拉达的女王4.png',
+                    desc: '职场时髦精 / 气场全开',
+                    analysis: '这部电影是无数人的时尚启蒙。安迪蜕变后的冬日街头变装秀至今令人惊艳。在寒冷的秋冬，想要保持时髦，核心在于“收腰的大衣”与“醒目的配饰”。一件剪裁顶级、颜色高级的羊绒大衣，搭配长筒皮靴，不仅能抵御严寒，还能立刻拉长身形。此外，这套风格非常看重叠穿的层次与夸张的珠宝点缀。',
+                    looks: [
+                        { name: 'Look 1: 街头收腰绿大衣', detail: '双排扣收腰祖母绿羊绒大衣，搭配黑色真皮及膝高跟长靴，手挽存在感极强的豹纹或拼色手袋。' },
+                        { name: 'Look 2: 蜕变后香奈儿套装', detail: 'Chanel黑色双排扣粗花呢收腰西装，最吸睛的是胸前叠戴的夸张多层珍珠与金属链条项链。' },
+                        { name: 'Look 3: 办公室黑白叠穿', detail: '黑色一字领修身针织衫，内里叠穿白色尖领衬衫（露出领口和袖口），头戴一顶粗花呢报童帽。' },
+                        { name: 'Look 4: 晚宴惊艳修身黑礼服', detail: '深V领修身黑色丝绒/缎面晚装长裙，脖颈处留白，仅佩戴一条奢华的红宝石或绿宝石项链。' }
+                    ]
+                },
+                {
+                    id: 'intern',
+                    title: '实习生',
+                    enTitle: 'The Intern',
+                    poster: '实习生.avif',
+                    img1: '实习生1.png',
+                    img2: '实习生2.png',
+                    img3: '实习生3.png',
+                    img4: '实习生4.png',
+                    desc: '现代职场通勤 / 简约质感',
+                    analysis: '安妮·海瑟薇在《实习生》中展示了现代都市女高管最得体的秋冬Smart Casual穿搭。摒弃了刻板的传统西装，她选择了更为柔和且有质感的单品：丝质衬衫、垂坠感极佳的阔腿西裤、剪裁利落的修身风衣。色彩以黑白灰蓝等莫兰迪色系为主，追求的是“看上去很贵，但穿着很舒适”。',
+                    looks: [
+                        { name: 'Look 1: 职场白衬衫配阔腿裤', detail: '高质感、带有垂坠感的真丝白衬衫，下摆扎入藏青色高腰阔腿西裤，搭配尖头细跟鞋，走路带风。' },
+                        { name: 'Look 2: 藏青波点衬衫点缀装', detail: '藏青色底白色波点的雪纺/真丝衬衫，搭配黑色九分修身西裤，外加一件质感硬挺的中长款大衣。' },
+                        { name: 'Look 3: 极简红黑撞色裙装', detail: '正红色修身针织连衣中裙（提供冬日暖意与视觉焦点），搭配黑色不透肉打底袜与极简黑色平底鞋。' },
+                        { name: 'Look 4: 干练中长款通勤风衣', detail: '深蓝色或卡其色极简剪裁风衣（边缘无多余缝线与扣子），内搭纯色打底，手提能装下电脑的皮质托特包。' }
+                    ]
+                }
+            ]
+        };
+
+        const app = {
+            currentView: 'home',
+            history: [],
+
+            init() {
+                // Initialize anything if needed
+            },
+
+            switchView(viewId) {
+                // Hide all views
+                document.getElementById('view-home').classList.add('hide');
+                document.getElementById('view-category').classList.add('hide');
+                document.getElementById('view-detail').classList.add('hide');
+                
+                // Show target view with animation reset
+                const targetView = document.getElementById(`view-${viewId}`);
+                targetView.classList.remove('hide');
+                targetView.classList.remove('fade-in');
+                void targetView.offsetWidth; // trigger reflow
+                targetView.classList.add('fade-in');
+
+                // Toggle back button
+                const backBtn = document.getElementById('backBtn');
+                if (viewId === 'home') {
+                    backBtn.style.display = 'none';
+                } else {
+                    backBtn.style.display = 'flex';
+                }
+
+                this.currentView = viewId;
+            },
+
+            goToCategory(season) {
+                this.history.push(this.currentView);
+                
+                const titleEl = document.getElementById('cat-title');
+                const descEl = document.getElementById('cat-desc');
+                const gridEl = document.getElementById('movie-grid');
+                
+                if (season === 'ss') {
+                    titleEl.innerText = 'Spring / Summer 春夏系列';
+                    descEl.innerText = '灵感来源于暖阳、微风与轻盈的衣摆';
+                } else {
+                    titleEl.innerText = 'Autumn / Winter 秋冬系列';
+                    descEl.innerText = '属于针织、大衣与落叶的复古质感';
+                }
+
+                // Render cards
+                gridEl.innerHTML = '';
+                moviesData[season].forEach(movie => {
+                    const card = document.createElement('div');
+                    card.className = 'group cursor-pointer hover-scale';
+                    card.onclick = () => this.goToDetail(season, movie.id);
+                    card.innerHTML = `
+                        <div class="h-80 w-full mb-4 overflow-hidden rounded-xl">
+                            <div class="w-full h-full image-placeholder group-hover:scale-105 transition-transform duration-700">
+                                ${movie.poster ? `<img src="${movie.poster}" class="w-full h-full object-cover" alt="${movie.title}">` : ''}
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-textDark mb-1 font-serif tracking-wide">${movie.title}</h3>
+                        <p class="text-xs text-theme tracking-widest uppercase mb-2" style="font-family: 'Playfair Display', serif;">${movie.enTitle}</p>
+                        <p class="text-sm text-textMuted">${movie.desc}</p>
+                    `;
+                    gridEl.appendChild(card);
+                });
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                this.switchView('category');
+            },
+
+            goToDetail(season, movieId) {
+                this.history.push(this.currentView);
+                const movie = moviesData[season].find(m => m.id === movieId);
+                if(!movie) return;
+
+                document.getElementById('detail-season').innerText = season === 'ss' ? 'Spring / Summer' : 'Autumn / Winter';
+                document.getElementById('detail-title').innerText = movie.title;
+                document.getElementById('detail-entitle').innerText = movie.enTitle;
+                
+                // Update images
+                const heroImg = document.getElementById('detail-hero-img');
+                heroImg.innerHTML = movie.poster ? `<img src="${movie.poster}" class="w-full h-full object-cover rounded-lg" alt="${movie.title}">` : '';
+                
+                const updateDetailImg = (id, src) => {
+                    const el = document.getElementById(id);
+                    el.innerHTML = src ? `<img src="${src}" class="w-full h-full object-cover rounded" alt="${movie.title}">` : '';
+                };
+                updateDetailImg('detail-img-1', movie.img1);
+                updateDetailImg('detail-img-2', movie.img2);
+                updateDetailImg('detail-img-3', movie.img3);
+                updateDetailImg('detail-img-4', movie.img4);
+                
+                // Update text
+                document.getElementById('detail-analysis').innerText = movie.analysis;
+
+                // Render 4 Looks
+                const itemsList = document.getElementById('detail-items');
+                itemsList.innerHTML = '';
+                movie.looks.forEach((look, index) => {
+                    itemsList.innerHTML += `
+                        <li class="flex gap-4 items-start">
+                            <span class="text-theme font-bold font-serif text-xl italic" style="font-family: 'Playfair Display', serif;">0${index + 1}</span>
+                            <div>
+                                <h4 class="font-bold text-textDark text-sm mb-1">${look.name}</h4>
+                                <p class="text-xs text-textMuted leading-relaxed">${look.detail}</p>
+                            </div>
+                        </li>
+                    `;
+                });
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                this.switchView('detail');
+            },
+
+            goBack() {
+                if (this.history.length > 0) {
+                    const prevView = this.history.pop();
+                    this.switchView(prevView);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    this.switchView('home');
+                }
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
